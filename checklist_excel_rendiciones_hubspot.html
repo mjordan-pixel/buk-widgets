@@ -1,0 +1,224 @@
+<!-- CHECKLIST BUK: ¿Es hora de dejar Excel? -->
+<!-- Pegar como módulo HTML personalizado en HubSpot -->
+
+<style>
+  .buk-checklist {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f8faff;
+    border: 1.5px solid #e0e7ff;
+    border-radius: 12px;
+    padding: 24px;
+    max-width: 600px;
+    margin: 32px auto;
+  }
+
+  .buk-checklist__tag {
+    display: inline-block;
+    background: #fff0f3;
+    color: #e8294a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+
+  .buk-checklist__title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 6px 0;
+  }
+
+  .buk-checklist__subtitle {
+    font-size: 13px;
+    color: #6b7280;
+    margin: 0 0 20px 0;
+    line-height: 1.5;
+  }
+
+  .buk-checklist__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #eef0f6;
+    cursor: pointer;
+  }
+
+  .buk-checklist__item:last-of-type {
+    border-bottom: none;
+  }
+
+  .buk-checklist__box {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    border: 2px solid #d1d5db;
+    border-radius: 5px;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    background: white;
+  }
+
+  .buk-checklist__item.is-checked .buk-checklist__box {
+    background: #1a47d4;
+    border-color: #1a47d4;
+  }
+
+  .buk-checklist__check {
+    display: none;
+    color: white;
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .buk-checklist__item.is-checked .buk-checklist__check {
+    display: block;
+  }
+
+  .buk-checklist__text {
+    font-size: 14px;
+    color: #374151;
+    line-height: 1.5;
+    transition: color 0.2s;
+  }
+
+  .buk-checklist__item.is-checked .buk-checklist__text {
+    color: #9ca3af;
+    text-decoration: line-through;
+  }
+
+  .buk-checklist__result {
+    display: none;
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: white;
+    border-radius: 8px;
+    border-left: 3px solid #1a47d4;
+  }
+
+  .buk-checklist__result.is-visible {
+    display: block;
+  }
+
+  .buk-checklist__result-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #1a47d4;
+    margin: 0 0 4px 0;
+  }
+
+  .buk-checklist__result-text {
+    font-size: 13px;
+    color: #4b5563;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .buk-checklist__counter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+  }
+
+  .buk-checklist__counter-text {
+    font-size: 12px;
+    color: #9ca3af;
+  }
+
+  .buk-checklist__counter-text strong {
+    color: #1a47d4;
+  }
+
+  .buk-checklist__bar {
+    width: 100px;
+    height: 4px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .buk-checklist__bar-fill {
+    height: 100%;
+    background: #1a47d4;
+    border-radius: 99px;
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+</style>
+
+<div class="buk-checklist">
+  <div class="buk-checklist__tag">Diagnóstico</div>
+  <h3 class="buk-checklist__title">¿Es hora de dejar Excel para tus rendiciones?</h3>
+  <p class="buk-checklist__subtitle">Marca las situaciones que reconoces en tu empresa. Si marcas 2 o más, Excel ya es un cuello de botella.</p>
+
+  <div class="buk-checklist__item" onclick="bukCheck(this)">
+    <div class="buk-checklist__box"><span class="buk-checklist__check">✓</span></div>
+    <span class="buk-checklist__text">Tus colaboradores acumulan boletas físicas durante semanas antes de rendirlas</span>
+  </div>
+
+  <div class="buk-checklist__item" onclick="bukCheck(this)">
+    <div class="buk-checklist__box"><span class="buk-checklist__check">✓</span></div>
+    <span class="buk-checklist__text">El cierre de mes toma más de 2 días de trabajo del equipo de finanzas</span>
+  </div>
+
+  <div class="buk-checklist__item" onclick="bukCheck(this)">
+    <div class="buk-checklist__box"><span class="buk-checklist__check">✓</span></div>
+    <span class="buk-checklist__text">Han tenido gastos rechazados por el SII por documentación inválida o faltante</span>
+  </div>
+
+  <div class="buk-checklist__item" onclick="bukCheck(this)">
+    <div class="buk-checklist__box"><span class="buk-checklist__check">✓</span></div>
+    <span class="buk-checklist__text">No sabes en qué etapa está una rendición sin preguntarle directamente a alguien</span>
+  </div>
+
+  <div class="buk-checklist__item" onclick="bukCheck(this)">
+    <div class="buk-checklist__box"><span class="buk-checklist__check">✓</span></div>
+    <span class="buk-checklist__text">Finanzas dedica más de 4 horas semanales a revisar, corregir y perseguir rendiciones pendientes</span>
+  </div>
+
+  <div class="buk-checklist__result" id="buk-result">
+    <p class="buk-checklist__result-title" id="buk-result-title"></p>
+    <p class="buk-checklist__result-text" id="buk-result-text"></p>
+  </div>
+
+  <div class="buk-checklist__counter">
+    <span class="buk-checklist__counter-text"><strong id="buk-count">0</strong> de 5 señales marcadas</span>
+    <div class="buk-checklist__bar"><div class="buk-checklist__bar-fill" id="buk-bar"></div></div>
+  </div>
+</div>
+
+<script>
+  function bukCheck(el) {
+    el.classList.toggle('is-checked');
+    var checked = document.querySelectorAll('.buk-checklist__item.is-checked').length;
+    document.getElementById('buk-count').textContent = checked;
+    document.getElementById('buk-bar').style.width = (checked / 5 * 100) + '%';
+    var result = document.getElementById('buk-result');
+    var title = document.getElementById('buk-result-title');
+    var text = document.getElementById('buk-result-text');
+    if (checked === 0) {
+      result.classList.remove('is-visible');
+    } else if (checked === 1) {
+      result.classList.add('is-visible');
+      title.textContent = 'Señal temprana';
+      text.textContent = 'Tu proceso manual aún es manejable, pero vale la pena evaluar opciones antes de que el equipo crezca.';
+    } else if (checked <= 3) {
+      result.classList.add('is-visible');
+      title.textContent = 'Excel ya es un cuello de botella';
+      text.textContent = 'Tu empresa está perdiendo tiempo y asumiendo riesgo tributario innecesario. Es el momento de digitalizar.';
+    } else {
+      result.classList.add('is-visible');
+      title.textContent = 'Impacto alto en toda la organización';
+      text.textContent = 'Finanzas, colaboradores y cumplimiento SII se ven afectados. Automatizar las rendiciones debería ser prioridad este trimestre.';
+    }
+  }
+</script>
+<!-- FIN CHECKLIST BUK -->
