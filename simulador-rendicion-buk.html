@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de rendición de gastos — Buk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --azul:#2f4daa;
+    --azul-oscuro:#2b3b6a;
+    --azul-mid:#2e6ec9;
+    --azul-mid2:#739fdb;
+    --celeste:#d9e3fc;
+    --amarillo:#f9b82c;
+    --naranja:#f59121;
+    --verde:#2EA860;
+    --verde-soft:#E4F5EC;
+    --ink:#1F2430;
+    --muted:#5C6480;
+    --paper:#FAFBFF;
+    --line:#E3E9FB;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Source Sans Pro',system-ui,sans-serif;
+    background:transparent;
+    display:flex;
+    justify-content:center;
+    padding:24px 12px;
+    color:var(--ink);
+  }
+  .card{
+    width:100%;
+    max-width:440px;
+    background:var(--paper);
+    border-radius:18px;
+    box-shadow:0 1px 2px rgba(43,59,106,.06), 0 16px 36px -16px rgba(43,59,106,.28);
+    overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .head{
+    background:#fff;
+    padding:20px 24px 16px;
+    border-bottom:1px solid var(--line);
+  }
+  .head img.logo{height:22px;display:block;margin-bottom:14px;}
+  .eyebrow{
+    font-family:'Source Code Pro', monospace;
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--azul-mid);
+    font-weight:600;
+    margin:0 0 6px;
+  }
+  h1{
+    font-size:20px;
+    font-weight:700;
+    color:var(--azul-oscuro);
+    margin:0 0 6px;
+    line-height:1.25;
+  }
+  .sub{
+    font-size:13.5px;
+    color:var(--muted);
+    margin:0;
+    line-height:1.45;
+  }
+  .accent-bar{
+    height:6px;
+    background:linear-gradient(90deg, var(--azul) 0%, var(--azul-mid) 55%, var(--amarillo) 100%);
+  }
+
+  .stepper{
+    display:flex;
+    align-items:center;
+    gap:0;
+    padding:18px 24px 4px;
+  }
+  .step-dot{
+    width:24px;height:24px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Source Code Pro',monospace;
+    font-size:11px;font-weight:600;
+    background:#fff;border:1.5px solid var(--line);
+    color:var(--muted);
+    flex-shrink:0;
+    transition:all .25s ease;
+  }
+  .step-dot.active{border-color:var(--azul); color:var(--azul); background:var(--celeste);}
+  .step-dot.done{border-color:var(--azul); background:var(--azul); color:#fff;}
+  .step-line{flex:1;height:1.5px;background:var(--line);margin:0 2px;transition:background .25s ease;}
+  .step-line.done{background:var(--azul);}
+
+  .body{padding:22px 24px 26px;min-height:230px;}
+  .step{display:none;animation:fade .35s ease;}
+  .step.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  .label{
+    font-size:12px;font-weight:700;color:var(--azul-oscuro);
+    text-transform:uppercase;letter-spacing:.04em;
+    margin:0 0 10px;
+  }
+
+  /* --- DROPZONE (real drag & drop) --- */
+  .dropzone{
+    border:1.5px dashed var(--azul-mid2);
+    border-radius:14px;
+    padding:26px 18px;
+    text-align:center;
+    background:var(--celeste);
+    cursor:pointer;
+    transition:all .18s ease;
+    position:relative;
+  }
+  .dropzone.hover{
+    border-color:var(--azul);
+    background:#EFF3FF;
+    transform:scale(1.01);
+  }
+  .dropzone svg{margin-bottom:10px;}
+  .dz-title{font-size:14px;font-weight:600;color:var(--azul-oscuro);margin:0 0 4px;}
+  .dz-text{font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.5;}
+  .dz-or{font-size:11px;color:var(--muted);margin:14px 0 10px;text-transform:uppercase;letter-spacing:.05em;text-align:center;}
+  input[type=file]{display:none;}
+
+  /* --- Boletas de ejemplo arrastrables --- */
+  .sample-row{display:flex;gap:8px;}
+  .sample-chip{
+    flex:1;
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:10px 6px 9px;
+    text-align:center;
+    cursor:grab;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    transition:border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+    user-select:none;
+    position:relative;
+  }
+  .sample-chip:hover{border-color:var(--azul-mid2); box-shadow:0 4px 10px -4px rgba(43,59,106,.25);}
+  .sample-chip:active{cursor:grabbing;}
+  .sample-chip.dragging{opacity:.4;}
+  .sample-icon{font-size:19px;line-height:1;}
+  .sample-label{font-size:11.5px;font-weight:700;color:var(--azul-oscuro);}
+  .sample-amount{font-family:'Source Code Pro',monospace;font-size:10.5px;color:var(--muted);}
+
+  .wiggle-hint{animation:wiggleHint 1.6s ease-in-out infinite;}
+  @keyframes wiggleHint{
+    0%,100%{transform:translateY(0) rotate(0deg);}
+    20%{transform:translateY(-5px) rotate(-3deg);}
+    45%{transform:translateY(0) rotate(0deg);}
+    70%{transform:translateY(-3px) rotate(3deg);}
+  }
+  .wiggle-hint::before{
+    content:"↑ arrástrame";
+    position:absolute;
+    top:-20px;left:50%;
+    transform:translateX(-50%);
+    font-size:9.5px;font-weight:700;color:var(--azul-mid);
+    white-space:nowrap;
+    opacity:.85;
+  }
+
+  .btn{
+    font-family:'Source Sans Pro',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    border:none;
+    border-radius:10px;
+    padding:11px 18px;
+    cursor:pointer;
+    transition:transform .12s ease, opacity .2s ease;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:var(--azul);color:#fff;width:100%;}
+  .btn-primary:disabled{opacity:.4;cursor:not-allowed;}
+  .btn-ghost{background:transparent;color:var(--azul);border:1.5px solid var(--celeste);width:100%;}
+  .btn-link{background:none;border:none;color:var(--azul-mid);font-weight:600;font-size:13px;cursor:pointer;text-decoration:underline;padding:0;}
+
+  .scan-anim{
+    text-align:center;padding:22px 0;
+  }
+  .scan-anim .spinner{
+    width:32px;height:32px;border-radius:50%;
+    border:3px solid var(--celeste);border-top-color:var(--azul);
+    margin:0 auto 12px;animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .scan-text{font-family:'Source Code Pro',monospace;font-size:12px;color:var(--muted);}
+
+  .receipt-card{
+    background:#fff;border-radius:14px;border:1px solid var(--line);
+    padding:14px;display:flex;gap:12px;align-items:flex-start;
+  }
+  .rc-thumb{
+    width:56px;height:56px;border-radius:10px;object-fit:cover;
+    border:1px solid var(--line);flex-shrink:0;background:var(--celeste);
+  }
+  .rc-thumb-fallback{
+    width:56px;height:56px;border-radius:10px;flex-shrink:0;
+    background:var(--celeste);display:flex;align-items:center;justify-content:center;
+  }
+  .rc-info{flex:1;}
+  .rc-merchant{font-weight:700;margin:0 0 3px;font-size:14px;color:var(--ink);}
+  .rc-date{color:var(--muted);font-size:12px;margin:0 0 6px;}
+  .rc-amount{
+    font-family:'Source Code Pro',monospace;
+    font-weight:600;font-size:15px;color:var(--azul-oscuro);
+  }
+  .rc-suggested{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:11px;color:var(--azul);background:var(--celeste);
+    padding:3px 8px;border-radius:20px;margin-top:6px;font-weight:700;
+  }
+  .rc-remove{
+    font-size:11.5px;color:var(--naranja);cursor:pointer;font-weight:600;
+    background:none;border:none;padding:0;margin-top:8px;text-decoration:underline;
+  }
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;}
+  .chip{
+    font-size:13px;font-weight:600;
+    padding:8px 14px;border-radius:20px;
+    border:1.5px solid var(--line);background:#fff;color:var(--ink);
+    cursor:pointer;transition:all .15s ease;
+  }
+  .chip.selected{background:var(--azul);border-color:var(--azul);color:#fff;}
+
+  select{
+    width:100%;padding:11px 12px;border-radius:10px;
+    border:1.5px solid var(--line);font-family:'Source Sans Pro',sans-serif;
+    font-size:13.5px;color:var(--ink);background:#fff;margin-bottom:18px;
+  }
+
+  .summary-row{
+    display:flex;justify-content:space-between;gap:12px;
+    font-size:13.5px;padding:9px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .summary-row:last-child{border-bottom:none;}
+  .summary-row span:first-child{color:var(--muted);}
+  .summary-row span:last-child{font-weight:700;text-align:right;}
+
+  .loader-wrap{text-align:center;padding:18px 0 6px;}
+  .loader-text{font-size:13px;color:var(--muted);margin-top:12px;font-family:'Source Code Pro',monospace;}
+
+  .result{text-align:left;padding:4px 0 4px;}
+  .status-badge{
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    background:var(--verde-soft);
+    color:var(--verde);
+    font-weight:700;font-size:14px;
+    border-radius:12px;
+    padding:12px 16px;
+    margin-bottom:16px;
+    transform:scale(0);
+    animation:popIn .4s cubic-bezier(.34,1.56,.64,1) forwards;
+    animation-delay:.1s;
+  }
+  .status-badge .dot{
+    width:8px;height:8px;border-radius:50%;background:var(--verde);
+    box-shadow:0 0 0 4px var(--verde-soft);
+  }
+  @keyframes popIn{to{transform:scale(1);}}
+
+  .portal-table{
+    background:#fff;border:1px solid var(--line);border-radius:14px;
+    overflow:hidden;
+  }
+  .portal-table .t-head{
+    font-size:12px;font-weight:700;color:var(--azul-oscuro);
+    padding:12px 14px 8px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .t-cols{
+    display:grid;grid-template-columns:1fr 1fr 1fr;
+    font-size:10.5px;font-weight:700;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.03em;
+    padding:0 14px 6px;
+  }
+  .t-row{
+    display:grid;grid-template-columns:1fr 1fr 1fr;
+    font-size:13px;padding:9px 14px;
+    border-top:1px solid var(--line);
+    align-items:center;
+  }
+  .t-row.new-row{background:var(--verde-soft);}
+  .status-aprobado{color:var(--verde);font-weight:700;}
+  .status-pendiente{color:var(--azul-mid);font-weight:700;}
+
+  .result-text{font-size:13.5px;color:var(--muted);margin:14px 0 2px;line-height:1.5;}
+  .result-meta{font-family:'Source Code Pro',monospace;font-size:11.5px;color:var(--muted);margin-top:10px;}
+
+  /* --- CTA módulo Rendiciones --- */
+  .cta-card{
+    margin-top:20px;
+    background:linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul) 100%);
+    border-radius:16px;
+    padding:20px 20px 18px;
+    text-align:left;
+  }
+  .cta-text{
+    color:#fff;
+    font-size:14.5px;
+    line-height:1.5;
+    margin:0 0 14px;
+  }
+  .cta-text a{
+    color:#fff;
+    font-weight:700;
+    text-decoration:underline;
+    text-underline-offset:2px;
+  }
+  .cta-btn{
+    display:inline-block;
+    background:var(--azul-mid2);
+    color:#fff;
+    font-weight:700;
+    font-size:13.5px;
+    padding:10px 20px;
+    border-radius:24px;
+    text-decoration:none;
+    transition:opacity .15s ease;
+  }
+  .cta-btn:hover{opacity:.88;}
+  .foot-note{
+    text-align:center;font-size:11.5px;color:var(--muted);
+    padding:14px 24px 20px;border-top:1px solid var(--line);
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="head">
+    <img class="logo" src="https://www.buk.cl/hubfs/logo-buk.svg" alt="Buk">
+    <p class="eyebrow">Simulador · Rendición de gastos</p>
+    <h1>Así se rinde un gasto en Buk</h1>
+    <p class="sub">Arrastra tu propia boleta (o una imagen cualquiera) y probá el flujo completo. Sin registrarte.</p>
+  </div>
+  <div class="accent-bar"></div>
+
+  <div class="stepper" id="stepper">
+    <div class="step-dot active" data-dot="1">1</div>
+    <div class="step-line" data-line="1"></div>
+    <div class="step-dot" data-dot="2">2</div>
+    <div class="step-line" data-line="2"></div>
+    <div class="step-dot" data-dot="3">3</div>
+    <div class="step-line" data-line="3"></div>
+    <div class="step-dot" data-dot="4">4</div>
+  </div>
+
+  <div class="body">
+
+    <!-- STEP 1: SUBIR BOLETA -->
+    <div class="step active" data-step="1">
+      <p class="label">Paso 1 · Sube tu boleta</p>
+
+      <div class="dropzone" id="dropzone">
+        <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+          <path d="M10 4h20v30l-3-2-3 2-3-2-3 2-3-2-3 2-3-2-3 2V4z" stroke="#2f4daa" stroke-width="1.6" fill="#fff"/>
+          <line x1="14" y1="12" x2="26" y2="12" stroke="#2f4daa" stroke-width="1.4"/>
+          <line x1="14" y1="17" x2="26" y2="17" stroke="#2f4daa" stroke-width="1.4"/>
+          <line x1="14" y1="22" x2="21" y2="22" stroke="#2f4daa" stroke-width="1.4"/>
+        </svg>
+        <p class="dz-title" id="dzTitle">Arrastra tu boleta aquí</p>
+        <p class="dz-text">o hacé clic para elegir un archivo (JPG, PNG o PDF)</p>
+      </div>
+      <input type="file" id="fileInput" accept="image/*,application/pdf">
+
+      <p class="dz-or" id="dzOr">o arrastra una boleta de ejemplo 👇</p>
+      <div class="sample-row" id="sampleRow">
+        <div class="sample-chip wiggle-hint" draggable="true" data-demo="uber">
+          <span class="sample-icon">🚕</span>
+          <span class="sample-label">Uber</span>
+          <span class="sample-amount">$7.350</span>
+        </div>
+        <div class="sample-chip" draggable="true" data-demo="combustible">
+          <span class="sample-icon">⛽</span>
+          <span class="sample-label">Combustible</span>
+          <span class="sample-amount">$18.500</span>
+        </div>
+        <div class="sample-chip" draggable="true" data-demo="almuerzo">
+          <span class="sample-icon">🍽️</span>
+          <span class="sample-label">Almuerzo</span>
+          <span class="sample-amount">$24.900</span>
+        </div>
+      </div>
+
+      <!-- estado: escaneando -->
+      <div class="scan-anim" id="scanAnim" style="display:none;">
+        <div class="spinner"></div>
+        <p class="scan-text">Extrayendo monto, fecha y comercio…</p>
+      </div>
+
+      <!-- estado: boleta reconocida -->
+      <div class="receipt-card" id="scannedCard" style="display:none; margin-top:14px;">
+        <img id="rcThumbImg" class="rc-thumb" style="display:none;">
+        <div id="rcThumbFallback" class="rc-thumb-fallback">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 3h16v18l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3V3z" stroke="#2f4daa" stroke-width="1.4" fill="#fff"/></svg>
+        </div>
+        <div class="rc-info">
+          <p class="rc-merchant" id="rcMerchant">Copec — Estación Providencia</p>
+          <p class="rc-date" id="rcDate">—</p>
+          <div class="rc-amount" id="rcAmount">$18.500</div>
+          <div class="rc-suggested" id="rcSuggested">✦ Categoría sugerida: Combustible</div>
+          <br>
+          <button class="rc-remove" onclick="removeReceipt()">Quitar y subir otra</button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="margin-top:16px; display:none;" id="continue1" onclick="goStep(2)">Continuar</button>
+    </div>
+
+    <!-- STEP 2: CATEGORIZAR -->
+    <div class="step" data-step="2">
+      <p class="label">Paso 2 · Categoriza el gasto</p>
+      <div class="chips" id="categoryChips">
+        <div class="chip selected" data-cat="Combustible">⛽ Combustible</div>
+        <div class="chip" data-cat="Alimentación">🍽️ Alimentación</div>
+        <div class="chip" data-cat="Transporte">🚕 Transporte</div>
+        <div class="chip" data-cat="Alojamiento">🏨 Alojamiento</div>
+        <div class="chip" data-cat="Otros">📎 Otros</div>
+      </div>
+
+      <p class="label">Centro de costo</p>
+      <select id="costCenter">
+        <option value="Ventas">Ventas</option>
+        <option value="Marketing">Marketing</option>
+        <option value="Operaciones">Operaciones</option>
+      </select>
+
+      <button class="btn btn-primary" onclick="goStep(3)">Continuar</button>
+    </div>
+
+    <!-- STEP 3: RESUMEN Y ENVÍO -->
+    <div class="step" data-step="3">
+      <p class="label">Paso 3 · Revisa y envía</p>
+      <div class="receipt-card" style="flex-direction:column; gap:2px;">
+        <div class="summary-row"><span>Comercio</span><span id="sumMerchant">Copec — Providencia</span></div>
+        <div class="summary-row"><span>Monto</span><span id="sumAmount">$18.500</span></div>
+        <div class="summary-row"><span>Categoría</span><span id="sumCat">Combustible</span></div>
+        <div class="summary-row"><span>Centro de costo</span><span id="sumCC">Ventas</span></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:16px;" onclick="sendApproval()">Enviar a aprobación</button>
+    </div>
+
+    <!-- STEP 4: RESULTADO -->
+    <div class="step" data-step="4">
+      <div id="loaderView" class="loader-wrap">
+        <div class="spinner"></div>
+        <p class="loader-text">Validando contra política de gastos…</p>
+      </div>
+      <div id="resultView" class="result" style="display:none;">
+        <div class="status-badge"><span class="dot"></span>Rendición enviada</div>
+        <p class="result-text">La rendición cumple la política de gastos y fue aprobada automáticamente. Tu jefatura solo recibe una notificación informativa.</p>
+
+        <div class="portal-table" style="margin-top:14px;">
+          <div class="t-head">Mis Rendiciones</div>
+          <div class="t-cols"><span>Número</span><span>Monto</span><span>Estado</span></div>
+          <div class="t-row new-row"><span id="tNumero">11112</span><span id="tMonto">$18.500</span><span class="status-aprobado">Aprobado</span></div>
+          <div class="t-row"><span>11110</span><span>$50.000</span><span class="status-pendiente">Pendiente</span></div>
+        </div>
+
+        <p class="result-meta" id="resultMeta">—</p>
+
+        <div class="cta-card">
+          <p class="cta-text">¡Conoce el nuevo módulo de <a href="https://www.buk.cl/productos/finanzas/rendiciones" target="_blank" rel="noopener">Rendiciones de Buk</a>! y descubre cuál es el plan que mejor se adapta a tu empresa 👇</p>
+          <a class="cta-btn" href="https://www.buk.cl/productos/finanzas/rendiciones" target="_blank" rel="noopener">Agendar demo</a>
+        </div>
+
+        <button class="btn btn-ghost" style="margin-top:16px;" onclick="reset()">Probar con otra boleta</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot-note">Flujo simulado con fines demostrativos · Buk</div>
+</div>
+
+<script>
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+let currentThumb = null;
+
+// --- Drag & drop real ---
+['dragenter','dragover'].forEach(evt=>{
+  dropzone.addEventListener(evt, (e)=>{
+    e.preventDefault(); e.stopPropagation();
+    dropzone.classList.add('hover');
+  });
+});
+['dragleave','drop'].forEach(evt=>{
+  dropzone.addEventListener(evt, (e)=>{
+    e.preventDefault(); e.stopPropagation();
+    dropzone.classList.remove('hover');
+  });
+});
+dropzone.addEventListener('drop', (e)=>{
+  const demoKey = e.dataTransfer.getData('application/x-boleta-demo');
+  if(demoKey){
+    useSampleReceipt(demoKey);
+    return;
+  }
+  const file = e.dataTransfer.files[0];
+  if(file) handleFile(file);
+});
+dropzone.addEventListener('click', ()=> fileInput.click());
+fileInput.addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(file) handleFile(file);
+});
+
+function handleFile(file){
+  if(file.type.startsWith('image/')){
+    const reader = new FileReader();
+    reader.onload = (e)=> {
+      currentThumb = e.target.result;
+      scanReceipt(currentThumb, mockData[Math.floor(Math.random()*mockData.length)]);
+    };
+    reader.readAsDataURL(file);
+  } else {
+    // PDF u otro formato: no hay thumbnail visual, igual simulamos extracción
+    currentThumb = null;
+    scanReceipt(null, mockData[Math.floor(Math.random()*mockData.length)]);
+  }
+}
+
+// Datos simulados que "se extraen" de cada boleta (demo)
+const sampleData = {
+  uber:        {merchant:'Uber Chile', amount:'$7.350', cat:'Transporte', icon:'🚕'},
+  combustible: {merchant:'Copec — Estación Providencia', amount:'$18.500', cat:'Combustible', icon:'⛽'},
+  almuerzo:    {merchant:'Restaurant Puerto Fuy', amount:'$24.900', cat:'Alimentación', icon:'🍽️'},
+};
+const mockData = Object.values(sampleData);
+
+// --- Boletas de ejemplo: drag real + click de respaldo (mobile) ---
+let hintDismissed = false;
+document.querySelectorAll('.sample-chip').forEach(chip=>{
+  chip.addEventListener('dragstart', (e)=>{
+    e.dataTransfer.setData('application/x-boleta-demo', chip.dataset.demo);
+    e.dataTransfer.effectAllowed = 'copy';
+    chip.classList.add('dragging');
+    dismissHint();
+  });
+  chip.addEventListener('dragend', ()=> chip.classList.remove('dragging'));
+  chip.addEventListener('click', ()=>{
+    dismissHint();
+    useSampleReceipt(chip.dataset.demo);
+  });
+});
+
+function dismissHint(){
+  if(hintDismissed) return;
+  hintDismissed = true;
+  document.querySelectorAll('.wiggle-hint').forEach(c=>c.classList.remove('wiggle-hint'));
+}
+
+function useSampleReceipt(key){
+  const data = sampleData[key];
+  if(!data) return;
+  currentThumb = null;
+  scanReceipt(null, data);
+}
+
+function scanReceipt(thumbDataUrl, data){
+  document.getElementById('scanAnim').style.display = 'block';
+  dropzone.style.display = 'none';
+  document.getElementById('dzOr').style.display = 'none';
+  document.getElementById('sampleRow').style.display = 'none';
+
+  setTimeout(()=>{
+    document.getElementById('scanAnim').style.display = 'none';
+    document.getElementById('scannedCard').style.display = 'flex';
+    document.getElementById('continue1').style.display = 'block';
+
+    document.getElementById('rcMerchant').textContent = data.merchant;
+    document.getElementById('rcAmount').textContent = data.amount;
+    document.getElementById('rcSuggested').textContent = '✦ Categoría sugerida: ' + data.cat;
+    document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('selected', c.dataset.cat === data.cat));
+
+    const today = new Date();
+    document.getElementById('rcDate').textContent = today.toLocaleDateString('es-CL', {day:'numeric', month:'long', year:'numeric'});
+
+    const thumbImg = document.getElementById('rcThumbImg');
+    const thumbFallback = document.getElementById('rcThumbFallback');
+    if(thumbDataUrl){
+      thumbImg.src = thumbDataUrl;
+      thumbImg.style.display = 'block';
+      thumbFallback.style.display = 'none';
+    } else {
+      thumbImg.style.display = 'none';
+      thumbFallback.style.display = 'flex';
+      thumbFallback.textContent = data.icon || '';
+      thumbFallback.style.fontSize = '24px';
+    }
+
+    window._demoData = data;
+  }, 1100);
+}
+
+function removeReceipt(){
+  document.getElementById('scannedCard').style.display = 'none';
+  document.getElementById('continue1').style.display = 'none';
+  dropzone.style.display = 'block';
+  document.getElementById('dzOr').style.display = 'block';
+  document.getElementById('sampleRow').style.display = 'flex';
+  fileInput.value = '';
+  currentThumb = null;
+}
+
+function setDot(n){
+  document.querySelectorAll('[data-dot]').forEach(d=>{
+    const i = parseInt(d.dataset.dot);
+    d.classList.remove('active','done');
+    if(i < n) d.classList.add('done');
+    if(i === n) d.classList.add('active');
+  });
+  document.querySelectorAll('[data-line]').forEach(l=>{
+    const i = parseInt(l.dataset.line);
+    l.classList.toggle('done', i < n);
+  });
+}
+
+function goStep(n){
+  document.querySelectorAll('.step').forEach(s=>{
+    s.classList.toggle('active', parseInt(s.dataset.step) === n);
+  });
+  setDot(n);
+  if(n === 3){
+    const data = window._demoData || {merchant:'Copec — Providencia', amount:'$18.500'};
+    document.getElementById('sumMerchant').textContent = data.merchant;
+    document.getElementById('sumAmount').textContent = data.amount;
+    document.getElementById('sumCat').textContent = document.querySelector('.chip.selected').dataset.cat;
+    document.getElementById('sumCC').textContent = document.getElementById('costCenter').value;
+  }
+  if(n === 4){
+    document.getElementById('loaderView').style.display = 'block';
+    document.getElementById('resultView').style.display = 'none';
+  }
+}
+
+document.getElementById('categoryChips').addEventListener('click', (e)=>{
+  const chip = e.target.closest('.chip');
+  if(!chip) return;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
+  chip.classList.add('selected');
+});
+
+function sendApproval(){
+  goStep(4);
+  const data = window._demoData || {amount:'$18.500'};
+  document.getElementById('tMonto').textContent = data.amount;
+  setTimeout(()=>{
+    document.getElementById('loaderView').style.display = 'none';
+    document.getElementById('resultView').style.display = 'block';
+    const now = new Date();
+    document.getElementById('resultMeta').textContent = 'Aprobado el ' + now.toLocaleDateString('es-CL') + ' a las ' + now.toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'});
+  }, 1400);
+}
+
+function reset(){
+  removeReceipt();
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
+  document.querySelector('[data-cat="Combustible"]').classList.add('selected');
+  document.getElementById('costCenter').value = 'Ventas';
+  window._demoData = null;
+  goStep(1);
+}
+</script>
+
+</body>
+</html>
