@@ -1,0 +1,299 @@
+<!-- QUIZ BUK: ¿Tu equipo está listo para Building Happiness? -->
+<!-- Pegar como módulo HTML personalizado en HubSpot -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
+
+<style>
+  .buk-bh {
+    --azul:#2f4daa;
+    --azul-oscuro:#2b3b6a;
+    --azul-mid:#2e6ec9;
+    --azul-mid2:#739fdb;
+    --celeste:#d9e3fc;
+    --amarillo:#f9b82c;
+    --amarillo-soft:#FEF3DD;
+    --verde:#2EA860;
+    --verde-soft:#E4F5EC;
+    --naranja:#f59121;
+    --naranja-soft:#FDEEE0;
+    --ink:#1F2430;
+    --muted:#5C6480;
+    --line:#E3E9FB;
+
+    font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #FAFBFF;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 26px 26px 24px;
+    max-width: 460px;
+    margin: 32px auto;
+    box-shadow: 0 1px 2px rgba(43,59,106,.06), 0 16px 36px -16px rgba(43,59,106,.22);
+    box-sizing: border-box;
+    color: var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+  .buk-bh *{box-sizing:border-box;}
+  .buk-bh::before{
+    content:"";
+    position:absolute; top:0; left:0; right:0; height:5px;
+    background: linear-gradient(90deg, var(--azul) 0%, var(--azul-mid) 45%, var(--amarillo) 100%);
+  }
+
+  .buk-bh__tag {
+    display: inline-block;
+    background: var(--amarillo-soft);
+    color: #8a5a06;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+
+  .buk-bh__title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--azul-oscuro);
+    margin: 0 0 6px 0;
+    line-height: 1.3;
+  }
+
+  .buk-bh__subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 20px 0;
+    line-height: 1.5;
+  }
+
+  .buk-bh__dots { display: flex; gap: 6px; margin-bottom: 22px; }
+  .buk-bh__dot { flex: 1; height: 4px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .buk-bh__dot-fill { height: 100%; width: 0%; background: var(--azul); border-radius: 99px; transition: width .35s ease; }
+  .buk-bh__dot.done .buk-bh__dot-fill { width: 100%; }
+  .buk-bh__dot.current .buk-bh__dot-fill { width: 100%; background: var(--amarillo); }
+
+  .buk-bh__screen { display: none; animation: bukBhFade .35s ease; }
+  .buk-bh__screen.active { display: block; }
+  @keyframes bukBhFade { from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .buk-bh__qnum {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 11px; font-weight: 700; color: var(--azul-mid);
+    text-transform: uppercase; letter-spacing: .06em; margin: 0 0 4px;
+  }
+  .buk-bh__pillar {
+    font-size: 10.5px; font-weight: 700; color: #8a5a06;
+    text-transform: uppercase; letter-spacing: .05em; margin: 0 0 10px;
+  }
+
+  .buk-bh__icon {
+    width: 44px; height: 44px; border-radius: 12px; background: var(--celeste);
+    display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 14px;
+  }
+
+  .buk-bh__question { font-size: 16.5px; font-weight: 700; color: var(--ink); line-height: 1.4; margin: 0 0 22px; }
+
+  .buk-bh__answers { display: flex; gap: 10px; }
+  .buk-bh__answer {
+    flex: 1; border: 1.5px solid var(--line); background: #fff; border-radius: 12px;
+    padding: 14px 10px; text-align: center; cursor: pointer; font-weight: 700; font-size: 14px;
+    color: var(--ink); transition: all .15s ease;
+  }
+  .buk-bh__answer:hover { border-color: var(--azul-mid2); box-shadow: 0 4px 10px -4px rgba(43,59,106,.25); }
+  .buk-bh__answer--yes.selected { background: var(--verde-soft); border-color: var(--verde); color: var(--verde); }
+  .buk-bh__answer--no.selected { background: var(--naranja-soft); border-color: var(--naranja); color: var(--naranja); }
+
+  .buk-bh__result-badge {
+    display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700;
+    padding: 6px 12px; border-radius: 20px; margin-bottom: 14px;
+  }
+  .buk-bh__result-badge.crit { background: var(--naranja-soft); color: var(--naranja); }
+  .buk-bh__result-badge.mid { background: var(--amarillo-soft); color: #8a5a06; }
+  .buk-bh__result-badge.good { background: var(--verde-soft); color: var(--verde); }
+
+  .buk-bh__result-title { font-size: 19px; font-weight: 700; color: var(--azul-oscuro); margin: 0 0 8px; line-height: 1.3; }
+  .buk-bh__result-text { font-size: 13.5px; color: var(--muted); line-height: 1.55; margin: 0 0 6px; }
+  .buk-bh__score { font-family: 'Source Code Pro', monospace; font-size: 12px; color: var(--muted); margin: 14px 0 0; }
+  .buk-bh__score strong { color: var(--azul); }
+
+  .buk-bh__retry {
+    margin-top: 14px; background: none; border: none; color: var(--azul-mid);
+    font-weight: 600; font-size: 13px; cursor: pointer; text-decoration: underline; padding: 0;
+  }
+
+  .buk-bh__cta {
+    margin-top: 18px;
+    background: linear-gradient(135deg, var(--azul-oscuro) 0%, var(--azul) 100%);
+    border-radius: 14px; padding: 18px 20px 16px;
+  }
+  .buk-bh__cta-text { color: #fff; font-size: 14px; line-height: 1.5; margin: 0 0 12px; }
+  .buk-bh__cta-text strong { font-weight: 700; }
+  .buk-bh__cta-btn {
+    display: inline-block; background: var(--amarillo); color: var(--azul-oscuro);
+    font-weight: 700; font-size: 13.5px; padding: 10px 20px; border-radius: 24px;
+    text-decoration: none; transition: opacity .15s ease;
+  }
+  .buk-bh__cta-btn:hover { opacity: .85; }
+</style>
+
+<div class="buk-bh" id="bukBh">
+  <div class="buk-bh__tag">✦ Building Happiness</div>
+  <h3 class="buk-bh__title">¿Tu equipo está listo para Building Happiness?</h3>
+  <p class="buk-bh__subtitle">5 preguntas basadas en los 4 pilares reales de la certificación.</p>
+
+  <div class="buk-bh__dots" id="bukBhDots"></div>
+
+  <div class="buk-bh__screen active" data-q="0">
+    <p class="buk-bh__qnum">Pregunta 1 de 5</p>
+    <p class="buk-bh__pillar">Pilar: Bienestar</p>
+    <div class="buk-bh__icon">🌱</div>
+    <p class="buk-bh__question">¿Tus colaboradores sienten un equilibrio real entre su vida laboral y personal, más allá de lo que dice el contrato?</p>
+    <div class="buk-bh__answers">
+      <div class="buk-bh__answer buk-bh__answer--yes" onclick="bukBhAnswer(0, true, this)">Sí</div>
+      <div class="buk-bh__answer buk-bh__answer--no" onclick="bukBhAnswer(0, false, this)">No</div>
+    </div>
+  </div>
+
+  <div class="buk-bh__screen" data-q="1">
+    <p class="buk-bh__qnum">Pregunta 2 de 5</p>
+    <p class="buk-bh__pillar">Pilar: Compromiso</p>
+    <div class="buk-bh__icon">🎯</div>
+    <p class="buk-bh__question">¿Tu equipo entiende el propósito de la empresa y siente que su trabajo diario conecta con algo más grande?</p>
+    <div class="buk-bh__answers">
+      <div class="buk-bh__answer buk-bh__answer--yes" onclick="bukBhAnswer(1, true, this)">Sí</div>
+      <div class="buk-bh__answer buk-bh__answer--no" onclick="bukBhAnswer(1, false, this)">No</div>
+    </div>
+  </div>
+
+  <div class="buk-bh__screen" data-q="2">
+    <p class="buk-bh__qnum">Pregunta 3 de 5</p>
+    <p class="buk-bh__pillar">Pilar: Valoración</p>
+    <div class="buk-bh__icon">🏅</div>
+    <p class="buk-bh__question">¿Los logros de tus colaboradores se reconocen de forma visible, no solo a través del sueldo a fin de mes?</p>
+    <div class="buk-bh__answers">
+      <div class="buk-bh__answer buk-bh__answer--yes" onclick="bukBhAnswer(2, true, this)">Sí</div>
+      <div class="buk-bh__answer buk-bh__answer--no" onclick="bukBhAnswer(2, false, this)">No</div>
+    </div>
+  </div>
+
+  <div class="buk-bh__screen" data-q="3">
+    <p class="buk-bh__qnum">Pregunta 4 de 5</p>
+    <p class="buk-bh__pillar">Pilar: Sostenibilidad</p>
+    <div class="buk-bh__icon">🌍</div>
+    <p class="buk-bh__question">¿Tu empresa tiene iniciativas concretas de impacto social o ambiental que tus colaboradores realmente conocen?</p>
+    <div class="buk-bh__answers">
+      <div class="buk-bh__answer buk-bh__answer--yes" onclick="bukBhAnswer(3, true, this)">Sí</div>
+      <div class="buk-bh__answer buk-bh__answer--no" onclick="bukBhAnswer(3, false, this)">No</div>
+    </div>
+  </div>
+
+  <div class="buk-bh__screen" data-q="4">
+    <p class="buk-bh__qnum">Pregunta 5 de 5</p>
+    <p class="buk-bh__pillar">Medición</p>
+    <div class="buk-bh__icon">📊</div>
+    <p class="buk-bh__question">¿Hoy tienes alguna forma real de medir cómo se sienten tus colaboradores (encuesta, feedback, 1:1s), más allá de la intuición?</p>
+    <div class="buk-bh__answers">
+      <div class="buk-bh__answer buk-bh__answer--yes" onclick="bukBhAnswer(4, true, this)">Sí</div>
+      <div class="buk-bh__answer buk-bh__answer--no" onclick="bukBhAnswer(4, false, this)">No</div>
+    </div>
+  </div>
+
+  <div class="buk-bh__screen" data-q="result">
+    <div id="bukBhResultBadge" class="buk-bh__result-badge"></div>
+    <p class="buk-bh__result-title" id="bukBhResultTitle"></p>
+    <p class="buk-bh__result-text" id="bukBhResultText"></p>
+    <p class="buk-bh__score">Cumples <strong id="bukBhScore">0</strong> de 5 señales de una cultura feliz.</p>
+    <button class="buk-bh__retry" onclick="bukBhRestart()">Volver a responder</button>
+
+    <div class="buk-bh__cta">
+      <p class="buk-bh__cta-text">Building Happiness mide esto mismo con una encuesta real a tus colaboradores, basada en <strong>Bienestar, Compromiso, Valoración y Sostenibilidad</strong>. Conoce la metodología y postula a la certificación 👇</p>
+      <a class="buk-bh__cta-btn" href="https://building-happiness.org/" target="_blank" rel="noopener">Conocer Building Happiness</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var root = document.getElementById('bukBh');
+  var dotsWrap = document.getElementById('bukBhDots');
+  var total = 5;
+  var answers = [null, null, null, null, null];
+
+  for (var i = 0; i < total; i++) {
+    var dot = document.createElement('div');
+    dot.className = 'buk-bh__dot' + (i === 0 ? ' current' : '');
+    dot.innerHTML = '<div class="buk-bh__dot-fill"></div>';
+    dot.setAttribute('data-dot', i);
+    dotsWrap.appendChild(dot);
+  }
+
+  function updateDots(idx){
+    var dots = dotsWrap.querySelectorAll('.buk-bh__dot');
+    dots.forEach(function(d, i){
+      d.classList.remove('current','done');
+      if (i < idx) d.classList.add('done');
+      if (i === idx) d.classList.add('current');
+    });
+  }
+
+  window.bukBhAnswer = function(qIndex, value, el){
+    answers[qIndex] = value;
+    el.classList.add('selected');
+    setTimeout(function(){
+      var next = qIndex + 1;
+      root.querySelector('[data-q="' + qIndex + '"]').classList.remove('active');
+      if (next < total) {
+        root.querySelector('[data-q="' + next + '"]').classList.add('active');
+        updateDots(next);
+      } else {
+        showResult();
+      }
+    }, 380);
+  };
+
+  function showResult(){
+    var dots = dotsWrap.querySelectorAll('.buk-bh__dot');
+    dots.forEach(function(d){ d.classList.remove('current'); d.classList.add('done'); });
+
+    var score = answers.filter(function(a){ return a === true; }).length;
+    document.getElementById('bukBhScore').textContent = score;
+
+    var badge = document.getElementById('bukBhResultBadge');
+    var title = document.getElementById('bukBhResultTitle');
+    var text = document.getElementById('bukBhResultText');
+
+    if (score <= 1) {
+      badge.className = 'buk-bh__result-badge crit';
+      badge.textContent = '🔴 Recién empezando';
+      title.textContent = 'Todavía hay trabajo de base por hacer';
+      text.textContent = 'Antes de pensar en certificarte, conviene instalar algunas prácticas simples de reconocimiento y escucha. Building Happiness te da un diagnóstico claro de por dónde partir.';
+    } else if (score <= 3) {
+      badge.className = 'buk-bh__result-badge mid';
+      badge.textContent = '🟡 Vas en camino';
+      title.textContent = 'Tu cultura tiene buenas bases, pero incompletas';
+      text.textContent = 'Cubres parte de los 4 pilares, pero medirlo con una metodología real (NHS) te va a mostrar exactamente dónde están tus brechas antes de postular.';
+    } else {
+      badge.className = 'buk-bh__result-badge good';
+      badge.textContent = '🟢 Buenas señales';
+      title.textContent = 'Tu equipo muestra señales sólidas de bienestar';
+      text.textContent = 'Tienes un buen punto de partida para medir formalmente y evaluar si alcanzas el NHS necesario para certificarte como lugar de trabajo feliz.';
+    }
+
+    root.querySelector('[data-q="result"]').classList.add('active');
+  }
+
+  window.bukBhRestart = function(){
+    answers = [null, null, null, null, null];
+    root.querySelectorAll('.buk-bh__screen').forEach(function(s){ s.classList.remove('active'); });
+    root.querySelectorAll('.buk-bh__answer').forEach(function(a){ a.classList.remove('selected'); });
+    root.querySelector('[data-q="0"]').classList.add('active');
+    updateDots(0);
+  };
+})();
+</script>
+<!-- FIN QUIZ BUK BUILDING HAPPINESS -->
